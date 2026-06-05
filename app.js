@@ -1,17 +1,13 @@
+require('dotenv').config();
+
 const express = require('express');
+const userRoute = require('./routes/user.route');
+
 const app = express();
-const port = 3000;
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.listen(port, (err) => {
-    if (err) {
-        return console.log('Something bad happened', err);
-    }
-    console.log(`Server is listening on ${port}`);
-});
-
-
+app.use('/users', userRoute);
 
 module.exports = app;
