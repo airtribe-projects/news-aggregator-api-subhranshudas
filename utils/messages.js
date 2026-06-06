@@ -8,6 +8,11 @@ module.exports = {
     // preferences
     PREFERENCES_UPDATED: 'Preferences updated successfully',
 
+    // articles
+    ARTICLE_MARKED_READ: 'Article marked as read',
+    ARTICLE_MARKED_FAVORITE: 'Article marked as favorite',
+    ARTICLE_NOT_FOUND: 'Article not found',
+
     // general
     INTERNAL_ERROR: 'Internal server error',
 };

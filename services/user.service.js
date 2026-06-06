@@ -8,7 +8,7 @@ const messages = require('../utils/messages');
 async function signup({ name, email, password, preferences = [] }) {
     if (users.has(email)) throw new AppError(messages.EMAIL_TAKEN, 409);
     const hashedPassword = await bcrypt.hash(password, 10);
-    users.set(email, { name, email, password: hashedPassword, preferences });
+    users.set(email, { name, email, password: hashedPassword, preferences, readArticles: new Map(), favoriteArticles: new Map() });
 }
 
 async function login({ email, password }) {
@@ -18,7 +18,7 @@ async function login({ email, password }) {
     const match = await bcrypt.compare(password, user.password);
     if (!match) return null;
 
-    const token = jwt.sign({ email }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRY || '24h' });
+    const token = jwt.sign({ email }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRY });
     return token;
 }
 
