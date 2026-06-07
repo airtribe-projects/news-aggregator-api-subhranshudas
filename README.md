@@ -106,13 +106,14 @@ npm test
 
 ## Assumptions
 - **Test suite is not mocked** — the provided `test/server.test.js` makes real API calls to GNews and has not been modified. We have tried to not touch the `server.test.js` file at all, since its kind of contract for submission. Ideally external API calls would be mocked in tests for determinism, speed, and to avoid consuming rate limits.
+- **In-memory data store** — a `Map`-backed singleton is used instead of a database to keep scope simple and avoid breaking the test suite. In production, `UserStore` would be swapped for PostgreSQL or MongoDB (durable, relational/document storage for user data, preferences, read/favorite articles), and `NewsCache` would be replaced with Redis (native TTL support, in-memory performance, persistent across server restarts — purpose-built for caching external API responses).
+- **Lazy cache eviction** — `NewsCache` uses lazy expiration; stale entries are only evicted when accessed via `get()`. Entries for inactive users stay in memory until next access. Redis handles this automatically via background key expiry sweeps.
 - **Route paths differ from the brief** — the assignment specifies `POST /register`, `POST /login`, `GET /preferences`, and `PUT /preferences`, but the provided test suite uses `POST /users/signup`, `POST /users/login`, `GET /users/preferences`, and `PUT /users/preferences`. The test contract takes precedence.
 - **Signup returns `200`, not `201`** — the test asserts `200` on successful registration. A `201 Created` would be more semantically correct but would break the tests.
 - **Preferences are accepted at signup** — the brief does not mention it, but the test calls `GET /users/preferences` before any `PUT` and asserts it matches what was sent at signup. Storing preferences at signup is required for the test to pass.
 - **`GET /news` never returns `5xx`** — on any provider failure or unexpected error the endpoint falls back to `200 { news: [] }`. This is required by the test suite.
 - **Article identity is a provider-prefixed UUID** — each article gets a unique `id` (`gnews_<uuid>`) generated at fetch time in `mapArticle`. The client receives this `id` in `GET /news` responses and uses it as the path param in `POST /news/:id/read` and `POST /news/:id/favorite`. The full article object is sent in the request body and stored directly in `UserStore` — no cache lookup needed, no cache invalidation risk.
-- **In-memory data store** — a `Map`-backed singleton is used instead of a database to keep scope simple and avoid breaking the test suite. In production, `UserStore` would be swapped for PostgreSQL or MongoDB (durable, relational/document storage for user data, preferences, read/favorite articles), and `NewsCache` would be replaced with Redis (native TTL support, in-memory performance, persistent across server restarts — purpose-built for caching external API responses).
-- **Lazy cache eviction** — `NewsCache` uses lazy expiration; stale entries are only evicted when accessed via `get()`. Entries for inactive users stay in memory until next access. Redis handles this automatically via background key expiry sweeps.
+
 
 ## Design Decisions
 - **Route prefix `/users`** — all auth and preference routes are grouped under `/users` to match the test contract and keep routes namespaced cleanly.

@@ -18,11 +18,7 @@ async function getNews(email, preferences) {
 }
 
 async function searchNews(keyword) {
-    try {
-        return await newsProvider.fetchArticles(keyword);
-    } catch {
-        return [];
-    }
+    return await newsProvider.fetchArticles(keyword);
 }
 
 module.exports = { getNews, searchNews };

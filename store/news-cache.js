@@ -41,6 +41,7 @@ class NewsCache {
      * @param {number} [ttlMs] - optional override TTL in milliseconds
      */
     set(email, articles, ttlMs = TTL_MS) {
+        if (!Number.isFinite(ttlMs) || ttlMs <= 0) throw new Error(`Invalid TTL: ${ttlMs}`);
         this.#cache.set(email, {
             value: articles,
             expiresAt: Date.now() + ttlMs,

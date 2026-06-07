@@ -1,7 +1,8 @@
 const users = require('../store/users');
 const newsService = require('../services/news.service');
 
-const REFRESH_INTERVAL_MS = parseInt(process.env.NEWS_REFRESH_INTERVAL_MS);
+// default to 40 minutes if not set, should be less than NEWS_CACHE_TTL_MS
+const REFRESH_INTERVAL_MS = parseInt(process.env.NEWS_REFRESH_INTERVAL_MS) || 2400000; 
 
 /**
  * Start the periodic background job that pre-warms the news cache for all users.
@@ -12,16 +13,23 @@ const REFRESH_INTERVAL_MS = parseInt(process.env.NEWS_REFRESH_INTERVAL_MS);
  * API calls. e.g. TTL = 300000ms (5min), interval = 240000ms (4min).
  */
 function start() {
-    setInterval(() => {
+    let isRunning = false;
+    setInterval(async () => {
+        if (isRunning) return;
+        isRunning = true;
         const timestamp = new Date().toISOString();
         let refreshed = 0;
-        users.forEach(async (user) => {
+        for (const user of users.values()) {
             if (user.preferences && user.preferences.length) {
-                await newsService.getNews(user.email, user.preferences).catch(() => {});
-                refreshed++;
+                const ok = await newsService.getNews(user.email, user.preferences).then(() => true).catch((err) => {
+                    console.error(`[NewsRefreshJob] Failed to refresh cache for ${user.email}: ${err.message}`);
+                    return false;
+                });
+                if (ok) refreshed++;
             }
-        });
+        }
         console.log(`[NewsRefreshJob] ${timestamp} — ${refreshed} user(s) queued for refresh`);
+        isRunning = false;
     }, REFRESH_INTERVAL_MS);
 
     console.log(`\nNews refresh job started — interval: ${REFRESH_INTERVAL_MS}ms at ${new Date().toISOString()}\n`);

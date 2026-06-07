@@ -69,20 +69,6 @@ class UserStore {
         this.#store.forEach(callback);
     }
 
-    /**
-     * Pretty-print the store to stdout. Passwords are masked.
-     */
-    log() {
-        console.log('\n--- User Store ---');
-        if (this.#store.size === 0) {
-            console.log('(empty)');
-        } else {
-            this.#store.forEach((user) => {
-                console.log(JSON.stringify({ ...user, password: '********' }, null, 2));
-            });
-        }
-        console.log('------------------\n');
-    }
 }
 
 module.exports = new UserStore();

@@ -13,10 +13,10 @@ async function signup({ name, email, password, preferences = [] }) {
 
 async function login({ email, password }) {
     const user = users.get(email);
-    if (!user) return null;
+    if (!user) throw new AppError(messages.INVALID_CREDENTIALS, 401);
 
     const match = await bcrypt.compare(password, user.password);
-    if (!match) return null;
+    if (!match) throw new AppError(messages.INVALID_CREDENTIALS, 401);
 
     const token = jwt.sign({ email }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRY });
     return token;
